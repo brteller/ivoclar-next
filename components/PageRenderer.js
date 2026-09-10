@@ -8,6 +8,7 @@ import QualityCard from '@/components/QualityCard';
 import EfficiencyCard from '@/components/EfficiencyCard';
 import SuperheroTestimonialCards from '@/components/SuperheroTestimonialCards';
 import FreeSampleSection from '@/components/FreeSampleSection';
+import SampleRequestForm from '@/components/SampleRequestForm';
 import { renderWithCitations, TETRIC_FOOTNOTES } from '@/lib/citations';
 
 /** Default top hero background (first section). */
@@ -877,12 +878,23 @@ const PageRenderer = ({ htmlContent, pathname = '', origin = '' }) => {
                             >
                                 Shop
                             </a>
+                            {/* Sticky CTA — targets the hero form first (it is the
+                                nearest one on the page), falling back to the lower
+                                #contact section once the hero has scrolled past. */}
                             <button
                                 type="button"
-                                onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
-                                className="bg-[#0a478b] hover:bg-[#083a70] text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors"
+                                onClick={() => {
+                                    const hero = document.getElementById('hero-sample-form');
+                                    const heroInView =
+                                        hero && hero.getBoundingClientRect().bottom > 0;
+                                    const target = heroInView
+                                        ? hero
+                                        : document.getElementById('contact');
+                                    target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                }}
+                                className="bg-[#00a651] hover:bg-[#008c44] text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors"
                             >
-                                Try it Today
+                                Get a Free Sample
                             </button>
                         </div>
                     </div>
@@ -974,52 +986,66 @@ const PageRenderer = ({ htmlContent, pathname = '', origin = '' }) => {
 								/>
 							</>
 						)}
-						<div className="relative z-10 mx-auto w-full max-w-6xl px-4 sm:px-6 py-10 md:py-20">
-							<div className="max-w-[22rem] sm:max-w-xl">
-								{/* Gradient border with transparent fill; inner area shows hero through bg-black/50 */}
-								<div
-									className="relative"
-									style={{
-										border: '1px solid #00a651',
-									}}
-								>
-									<div className="p-5 sm:p-8">
-										<h2 className="text-[2rem] sm:text-4xl lg:text-7xl text-white font-light leading-tight">
-											Unleash <br></br>your inner
-											<div className="font-bold text-5xl sm:text-6xl lg:text-8xl text-white">Superhero</div>
-										</h2>
-										<h1 className="text-white text-base sm:text-lg md:text-5xl mt-2 sm:mt-3 font-light leading-snug md:leading-tight">
-											{htmlContent?.category?.name ? (
-												<>
-													With Tetric® {htmlContent.category.name}.
-												</>
-											) : (
-												<>
-													With Tetric®<br></br> Direct Composites.
-												</>
-											)}
-										</h1>
+						<div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 py-10 md:py-16">
+							{/* Two columns from lg: message on the left, sample form on the
+							    right. The form is the CTA — it sits above the fold rather
+							    than sending the visitor down the page to find it. */}
+							<div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_26rem] gap-8 lg:gap-12 items-center">
+								<div className="max-w-[22rem] sm:max-w-xl">
+									{/* Gradient border with transparent fill; inner area shows hero through bg-black/50 */}
+									<div
+										className="relative"
+										style={{
+											border: '1px solid #00a651',
+										}}
+									>
+										<div className="p-5 sm:p-8">
+											<h2 className="text-[2rem] sm:text-4xl lg:text-6xl text-white font-light leading-tight">
+												Unleash <br></br>your inner
+												<div className="font-bold text-5xl sm:text-6xl lg:text-7xl text-white">Superhero</div>
+											</h2>
+											<h1 className="text-white text-base sm:text-lg md:text-4xl mt-2 sm:mt-3 font-light leading-snug md:leading-tight">
+												{htmlContent?.category?.name ? (
+													<>
+														With Tetric® {htmlContent.category.name}.
+													</>
+												) : (
+													<>
+														With Tetric®<br></br> Direct Composites.
+													</>
+												)}
+											</h1>
 
-										<div className="flex flex-wrap mb-2 sm:mb-8 mt-7 sm:mt-12 overflow-hidden items-center gap-4 sm:gap-6">
-											<button
-												type="button"
-												onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
-												className="inline-block px-6 sm:px-8 py-3 sm:py-4 rounded-full bg-white text-black font-bold text-base sm:text-lg transition-all shadow-lg hover:opacity-95"
-												
-											>
-												{conv.ctaText}
-											</button>
-											<a
-												href={primaryShopUrl}
-												onClick={handleShopClick}
-												target={!shouldUseShopModal ? '_blank' : undefined}
-												rel={!shouldUseShopModal ? 'noopener noreferrer' : undefined}
-												className="text-white font-medium hover:underline underline-offset-4 decoration-2 hover:opacity-90 transition-opacity"
-											>
-												Shop now
-											</a>
+											<div className="flex flex-wrap mb-2 sm:mb-6 mt-7 sm:mt-10 overflow-hidden items-center gap-4 sm:gap-6">
+												<button
+													type="button"
+													onClick={() => document.getElementById('hero-sample-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+													className="inline-block px-6 sm:px-8 py-3 sm:py-4 rounded-full bg-white text-black font-bold text-base sm:text-lg transition-all shadow-lg hover:opacity-95"
+												>
+													{conv.ctaText}
+												</button>
+												<a
+													href={primaryShopUrl}
+													onClick={handleShopClick}
+													target={!shouldUseShopModal ? '_blank' : undefined}
+													rel={!shouldUseShopModal ? 'noopener noreferrer' : undefined}
+													className="text-white font-medium hover:underline underline-offset-4 decoration-2 hover:opacity-90 transition-opacity"
+												>
+													Shop now
+												</a>
+											</div>
 										</div>
 									</div>
+								</div>
+
+								{/* Right column: the sample request form, above the fold */}
+								<div id="hero-sample-form" className="w-full max-w-md lg:max-w-none mx-auto lg:mx-0 scroll-mt-24">
+									<SampleRequestForm
+										variant="hero"
+										idPrefix="sample-hero"
+										categoryName={htmlContent?.category?.name || pageContext?.category || null}
+										className="shadow-2xl"
+									/>
 								</div>
 							</div>
 						</div>
