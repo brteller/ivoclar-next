@@ -39,6 +39,7 @@
  */
 
 import { useState, useEffect, useRef } from 'react';
+import { SITE } from '@/lib/site';
 
 const PARDOT_SAMPLE_FORM_ACTION =
 	process.env.NEXT_PUBLIC_PARDOT_SAMPLE_FORM_ACTION ||
@@ -48,9 +49,14 @@ const SUCCESS_PARAM = 'sample';
 const SUCCESS_VALUE = 'received';
 
 // Product value posted when the picker is hidden (hero variant).
-const DEFAULT_PRODUCT_NAME = 'Tetric Line';
+const DEFAULT_PRODUCT_NAME = 'Tetric plus';
 
-export const SAMPLE_PRODUCTS = [
+const TETRIC_PLUS_SAMPLES = [
+	{ id: 'tetric-plus-fill', name: 'Tetric plus Fill', image: '/images/products/tetric-plus-fill.jpg' },
+	{ id: 'tetric-plus-flow', name: 'Tetric plus Flow', image: '/images/products/tetric-plus-flow.jpg' },
+];
+
+const TETRIC_LINE_SAMPLES = [
 	{
 		id: 'tetric-prime',
 		name: 'Tetric Prime',
@@ -76,6 +82,11 @@ export const SAMPLE_PRODUCTS = [
 			'https://www.ivoclar.com/GLOBAL%20-%20MEDIA/Products/Composite/Tetric%20Line/88851/image-thumb__88851__blog_detail/Tetric-PowerFill-ivA_1920x1220px.04996eab.jpg',
 	},
 ];
+
+// Tetric plus first; the Tetric Line samples stay available where the site keeps the line.
+export const SAMPLE_PRODUCTS = SITE.keepTetricLine
+	? [...TETRIC_PLUS_SAMPLES, ...TETRIC_LINE_SAMPLES]
+	: TETRIC_PLUS_SAMPLES;
 
 const STATE_PROVINCE_OPTIONS = [
 	'Alabama', 'Alaska', 'Arizona', 'Arkansas', 'California', 'Colorado', 'Connecticut', 'Delaware',
@@ -215,7 +226,7 @@ export default function SampleRequestForm({
 					Free Sample
 				</span>
 				<h3 className={`font-bold text-[#0a478b] leading-snug ${isHero ? 'text-lg' : 'text-xl'}`}>
-					Request your free {categoryName ? `Tetric® ${categoryName}` : 'Tetric®'} sample
+					Request your free Tetric® plus sample
 				</h3>
 				<p className="text-gray-600 text-xs leading-relaxed mt-1.5">
 					No commitment, no purchase required. A local Ivoclar representative will

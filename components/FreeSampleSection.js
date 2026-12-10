@@ -41,7 +41,7 @@ export default function FreeSampleSection({ categoryName = null }) {
 								Free Sample
 							</span>
 							<h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-[#0a478b] leading-tight tracking-tight mb-4">
-								Try {categoryName ? `Tetric® for ${categoryName}` : 'the Tetric® Line'} free in your practice
+								Try Tetric® plus{categoryName ? ` for ${categoryName}` : ''} free in your practice
 							</h2>
 							<p className="text-gray-600 text-base md:text-lg leading-relaxed mb-8">
 								Request a free sample and a local Ivoclar representative will reach

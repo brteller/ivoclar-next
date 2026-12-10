@@ -6,28 +6,24 @@ import DentistTestimonials from '@/components/DentistTestimonials';
 import EstheticsCard from '@/components/EstheticsCard';
 import QualityCard from '@/components/QualityCard';
 import EfficiencyCard from '@/components/EfficiencyCard';
-import SuperheroTestimonialCards from '@/components/SuperheroTestimonialCards';
 import FreeSampleSection from '@/components/FreeSampleSection';
 import SampleRequestForm from '@/components/SampleRequestForm';
 import { renderWithCitations, TETRIC_FOOTNOTES } from '@/lib/citations';
+import { SITE } from '@/lib/site';
+import {
+	TP,
+	COUNT_ON,
+	HERO_BG_IMAGE,
+	TETRIC_PLUS_LINEUP_IMAGE,
+	TETRIC_PLUS_PRODUCTS,
+	TETRIC_PLUS_FOOTNOTES,
+	TETRIC_PLUS_URL,
+	shiftLineCitations,
+	shiftLineFootnotes,
+} from '@/lib/tetricPlus';
 
-/** Default top hero background (first section). */
-const HERO_TOP_IMAGE = '/images/top-hero.png';
-/** Default-hero mobile override: use Dr. Tiffani Dunn with gradient treatment */
-const HERO_TOP_IMAGE_DEFAULT_MOBILE = '/images/superhero/tiffany.jpg';
-/** Posterior-restoration categories: Dr. Anthony Mennito — same asset as superhero testimonial card */
-const HERO_TOP_IMAGE_POSTERIOR_RESTORATION = '/images/superhero/mennito.jpg';
-/** Light-cure categories: Dr. Luana Oliveira-Hass */
-const HERO_TOP_IMAGE_LIGHT_CURE = '/images/superhero/luana.jpg';
-
-/**
- * Full-viewport overlay: hold solid black through the copy side, then feather across the 50% seam
- * well into the photo (stops were too tight before → looked like a hard line).
- */
-const HERO_POSTERIOR_SEAM_GRADIENT =
-	'linear-gradient(90deg, rgb(0 0 0) 0%, rgb(0 0 0) 40%, rgb(0 0 0 / 0.94) 46%, rgb(0 0 0 / 0.72) 50%, rgb(0 0 0 / 0.38) 56%, rgb(0 0 0 / 0.12) 66%, transparent 78%)';
 // Tetric product lines — image, learnMoreUrl; optional vimeoId (legacy) or vimeoSections (up to 2 with title/subtitle); optional secondaryPhoto block
-const TETRIC_PRODUCTS = [
+const TETRIC_LINE_PRODUCTS = [
 	{
 		id: 'tetric-prime',
 		name: 'Tetric Prime',
@@ -190,44 +186,43 @@ const TETRIC_PRODUCTS = [
 	}
 ];
 
+// Tetric® plus leads on every site. The Tetric Line products follow it only
+// where SITE.keepTetricLine is set; their reference markers are shifted so
+// they sit after the eight Tetric plus references.
+const TETRIC_PRODUCTS = SITE.keepTetricLine
+	? [
+		...TETRIC_PLUS_PRODUCTS.filter((p) => p.id !== 'tetric-plus-curing'),
+		...TETRIC_LINE_PRODUCTS.map((p) => ({ ...shiftLineCitations(p), learnMoreUrl: '#contact' })),
+	]
+	: TETRIC_PLUS_PRODUCTS;
+
+const PAGE_FOOTNOTES = SITE.keepTetricLine
+	? [...TETRIC_PLUS_FOOTNOTES, ...shiftLineFootnotes(TETRIC_FOOTNOTES)]
+	: TETRIC_PLUS_FOOTNOTES;
+
 // Optional: show only certain products per category slug. Key = category slug (from URL or normalized category name). Value = array of product ids. If not set or slug not found, all products are shown.
-const TETRIC_PRODUCTS_BY_CATEGORY = {
-	'posterior-restoration-composite': ['tetric-powerflow', 'tetric-powerfill'],
-	'bulk-fill-composite': [
-		'tetric-powerflow',
-		'tetric-powerfill',
-		'powerfill-powerflow-efficiency',
-		'light-exposure-times',
-	],
-	'bulk-fill': [
-		'tetric-powerflow',
-		'tetric-powerfill',
-		'powerfill-powerflow-efficiency',
-		'light-exposure-times',
-	],
-};
+const TETRIC_PRODUCTS_BY_CATEGORY = SITE.keepTetricLine
+	? {
+		'posterior-restoration-composite': ['tetric-plus-fill', 'tetric-plus-flow', 'tetric-powerflow', 'tetric-powerfill'],
+		'bulk-fill-composite': ['tetric-plus-fill', 'tetric-plus-flow', 'tetric-powerflow', 'tetric-powerfill', 'powerfill-powerflow-efficiency', 'light-exposure-times'],
+		'bulk-fill': ['tetric-plus-fill', 'tetric-plus-flow', 'tetric-powerflow', 'tetric-powerfill', 'powerfill-powerflow-efficiency', 'light-exposure-times'],
+		'flowable-composite': ['tetric-plus-fill', 'tetric-plus-flow', 'tetric-evoflow', 'tetric-powerflow', 'light-exposure-times'],
+	}
+	: {
+		'flowable-composite': ['tetric-plus-flow', 'tetric-plus-fill', 'tetric-plus-curing'],
+		'bulk-fill-composite': ['tetric-plus-fill', 'tetric-plus-flow', 'tetric-plus-curing'],
+		'bulk-fill': ['tetric-plus-fill', 'tetric-plus-flow', 'tetric-plus-curing'],
+	};
 
 /** Order preserved when filtering TETRIC_PRODUCTS — same slug rules as categorySlugIndicatesAnteriorRestoration */
-const ANTERIOR_RESTORATION_PRODUCT_IDS = ['tetric-prime', 'tetric-evoflow', 'light-exposure-times'];
+const ANTERIOR_RESTORATION_PRODUCT_IDS = SITE.keepTetricLine
+	? ['tetric-plus-fill', 'tetric-plus-flow', 'tetric-prime', 'tetric-evoflow', 'light-exposure-times']
+	: ['tetric-plus-fill', 'tetric-plus-flow', 'tetric-plus-curing'];
 
-/** Product images for “Discover the power and buy now” — matches Tetric line section assets (excludes maximized-efficiency combo tile) */
-const BUY_SECTION_PRODUCT_IDS = [
-	'tetric-prime',
-	'tetric-powerflow',
-	'tetric-powerfill',
-	'light-exposure-times',
-];
-
-const DEFAULT_TESTIMONIAL_IDS = ['tiffani', 'manuela', 'luana'];
-const POSTERIOR_RESTORATION_TESTIMONIAL_IDS = ['manuela', 'tiffani', 'luana'];
-const TESTIMONIAL_IDS_BY_CATEGORY = {
-	// Example:
-	// 'posterior-restoration-composite': ['ragazzini'],
-	'light-cure-composite': ['luana', 'manuela', 'tiffani'],
-	'flowable-composite': ['manuela', 'tiffani', 'luana'],
-	'universal-composite': ['manuela', 'tiffani', 'luana'],
-	'chamaleon-composite': ['manuela', 'tiffani', 'luana'],
-};
+/** Product images for the order section. */
+const BUY_SECTION_PRODUCT_IDS = SITE.keepTetricLine
+	? ['tetric-plus-fill', 'tetric-plus-flow', 'tetric-prime', 'tetric-powerfill']
+	: ['tetric-plus-fill', 'tetric-plus-flow', 'tetric-plus-curing'];
 
 /** Category slug must contain this substring (API `category.slug`, URL segment, or normalized category key). */
 const ANTERIOR_RESTORATION_SLUG_SNIPPET = 'anterior-restoration';
@@ -318,16 +313,6 @@ function categorySlugIndicatesAnthonyTopHero(htmlContent, pageContext, categoryS
 		ANTHONY_TOP_HERO_SLUGS.has(pathSlug) ||
 		ANTHONY_TOP_HERO_SLUGS.has(normalizedKey)
 	);
-}
-
-function getSuperheroTestimonialIds(htmlContent, pageContext, categorySlugKey) {
-	if (categorySlugIndicatesAnteriorRestoration(htmlContent, pageContext, categorySlugKey)) {
-		return ['luana'];
-	}
-	if (categorySlugIndicatesPosteriorRestoration(htmlContent, pageContext, categorySlugKey)) {
-		return POSTERIOR_RESTORATION_TESTIMONIAL_IDS;
-	}
-	return TESTIMONIAL_IDS_BY_CATEGORY[categorySlugKey] || DEFAULT_TESTIMONIAL_IDS;
 }
 
 const SHOW_DENTIST_TESTIMONIALS = false;
@@ -432,7 +417,7 @@ const PageRenderer = ({ htmlContent, pathname = '', origin = '' }) => {
 		categorySlug
 	);
 	const flowableEfficiencyBullets = isFlowableCompositeCategory
-		? ['All the different consistency and shade variants of the Tetric Line can be effectively combined']
+		? [TP.flowableEfficiencyBullet]
 		: undefined;
 	const showEfficiencyPillar = !isAnteriorRestorationCategory;
 	const productIdsForCategory = categorySlug && TETRIC_PRODUCTS_BY_CATEGORY[categorySlug];
@@ -447,6 +432,9 @@ const PageRenderer = ({ htmlContent, pathname = '', origin = '' }) => {
 	const safeProductIndex = Math.min(Math.max(0, selectedProductIndex), Math.max(0, visibleProducts.length - 1));
 	const currentProduct = visibleProducts[safeProductIndex];
 	const SHOP_DESTINATIONS = [
+		{ id: 'tetric-plus-fill', label: 'Tetric® plus', url: TETRIC_PLUS_URL },
+		{ id: 'tetric-plus-flow', label: 'Tetric® plus', url: TETRIC_PLUS_URL },
+		{ id: 'tetric-plus-curing', label: 'Tetric® plus', url: TETRIC_PLUS_URL },
 		{
 			id: 'tetric-prime',
 			label: 'Tetric Prime',
@@ -470,10 +458,13 @@ const PageRenderer = ({ htmlContent, pathname = '', origin = '' }) => {
 	];
 	const productImageById = Object.fromEntries(TETRIC_PRODUCTS.map((p) => [p.id, p.image]));
 	const shopDestinationById = Object.fromEntries(SHOP_DESTINATIONS.map((x) => [x.id, x]));
-	const pageShopOptions = Array.from(new Set(visibleProducts.map((p) => p.id)))
-		.map((id) => shopDestinationById[id])
-		.filter(Boolean);
-	const resolvedShopOptions = pageShopOptions.length === 1 ? pageShopOptions : SHOP_DESTINATIONS;
+	const uniqueShopOptions = (products) =>
+		products
+			.map((p) => shopDestinationById[p.id])
+			.filter(Boolean)
+			.filter((opt, i, arr) => arr.findIndex((o) => o.url === opt.url) === i);
+	const pageShopOptions = uniqueShopOptions(visibleProducts);
+	const resolvedShopOptions = pageShopOptions.length > 0 ? pageShopOptions : uniqueShopOptions(TETRIC_PRODUCTS);
 	const shouldUseShopModal = resolvedShopOptions.length > 1;
 	const primaryShopUrl = resolvedShopOptions[0]?.url || CREATOR.shopUrl;
 	const handleShopClick = (e) => {
@@ -689,7 +680,7 @@ const PageRenderer = ({ htmlContent, pathname = '', origin = '' }) => {
 	const getDynamicHeroTitle = () => {
 		if (isHomePage) return {
 			line1: CREATOR.name,
-			line2: 'Dental Composites by Ivoclar'
+			line2: 'Simplified Universal Composite'
 		};
 
 		const { locationStr, shortLocation } = getLocationString(pageContext);
@@ -703,7 +694,7 @@ const PageRenderer = ({ htmlContent, pathname = '', origin = '' }) => {
 		}
 		return {
 			line1: category,
-			line2: 'Dental Composites by Ivoclar'
+			line2: 'Simplified Universal Composite'
 		};
 	};
 
@@ -732,12 +723,7 @@ const PageRenderer = ({ htmlContent, pathname = '', origin = '' }) => {
 		const { locationStr, shortLocation } = getLocationString(pageContext);
 		const category = pageContext.category || CREATOR.name;
 		const c = htmlContent?.content || htmlContent;
-		const defaultBenefits = [
-			'Easy handling for efficient restorations',
-			'Excellent shade matching and esthetics',
-			'Low shrinkage for reliable results',
-			'Trusted by dental professionals worldwide'
-		];
+		const defaultBenefits = TP.benefits;
 		const benefitsRaw = c?.features || c?.benefits;
 		const benefitsList = Array.isArray(benefitsRaw) && benefitsRaw.length > 0
 			? benefitsRaw
@@ -745,14 +731,14 @@ const PageRenderer = ({ htmlContent, pathname = '', origin = '' }) => {
 		const heroHeadline = c?.hero_headline || (locationStr ? `${category} in ${shortLocation}` : category);
 		const heroDescription = c?.hero_subheadline || c?.hero_description || (locationStr ? `${category} in ${locationStr}. ${CREATOR.description}` : CREATOR.description);
 		const heroImageUrl = c?.hero_image_url || (Array.isArray(c?.product_images) && c.product_images[0]) || null;
-		const benefitsHeadline = c?.benefits_headline || 'Why Tetric®';
+		const benefitsHeadline = c?.benefits_headline || TP.benefitsHeadline;
 		const videoUrl = c?.video_url || null;
 		const infographicUrl = c?.infographic_url || c?.secondary_image_url || null;
 		const ctaText = c?.cta_text || 'Try it Today';
-		const testimonialQuote = c?.testimonial_quote || 'When a patient needs me to save the day, I reach for the Tetric line of composites. Tetric and Class I/II posterior bulk restorations are made for each other.';
-		const testimonialAuthor = c?.testimonial_author || 'Dr. David Rice';
-		const testimonialTitle = c?.testimonial_title || 'IgniteDDS';
-		const testimonialImageCaption = c?.testimonial_image_caption || 'Class I/II Posterior with Tetric';
+		const testimonialQuote = c?.testimonial_quote || 'Tetric plus meets all your requirements for a high-quality universal composite while offering greater efficiency and simplicity.';
+		const testimonialAuthor = c?.testimonial_author || 'Tetric® plus';
+		const testimonialTitle = c?.testimonial_title || 'Simplified universal composite';
+		const testimonialImageCaption = c?.testimonial_image_caption || 'Tetric plus Fill and Flow';
 		const testimonialImageUrl = c?.testimonial_image_url || null;
 		return {
 			heroHeadline,
@@ -780,7 +766,7 @@ const PageRenderer = ({ htmlContent, pathname = '', origin = '' }) => {
 		if (isHomePage) {
 			return {
 				"@context": "https://schema.org",
-				"@type": "Organization",
+				"@type": "WebSite",
 				"name": CREATOR.siteName,
 				"description": CREATOR.description,
 				"url": origin || (typeof window !== 'undefined' ? window.location.origin : '')
@@ -848,7 +834,7 @@ const PageRenderer = ({ htmlContent, pathname = '', origin = '' }) => {
                 </script>
             )}
 
-            {/* Ivoclar-style Header */}
+            {/* Header — product wordmark */}
             <header
                 className={`bg-white border-b border-gray-200 sticky top-0 z-50 transition-transform duration-300 ${
                     isHeaderVisible ? 'translate-y-0' : '-translate-y-full'
@@ -857,13 +843,11 @@ const PageRenderer = ({ htmlContent, pathname = '', origin = '' }) => {
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="flex items-center justify-between h-16 lg:h-18 gap-4">
                         {/* Logo */}
-                        <a href="/" className="flex-shrink-0 inline-flex items-center" aria-label="Ivoclar home">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                                src="/ivoclar-logo.svg"
-                                alt="Ivoclar"
-                                className="h-8 w-auto md:h-9"
-                            />
+                        <a href="/" className="flex-shrink-0 inline-flex items-baseline gap-1.5 text-[#0a478b]" aria-label={`${CREATOR.siteName} home`}>
+                            <span className="text-2xl md:text-[1.7rem] font-bold tracking-tight leading-none">
+                                Tetric<sup className="text-[0.45em] font-semibold align-super">®</sup>
+                            </span>
+                            <span className="text-2xl md:text-[1.7rem] font-light tracking-tight leading-none text-[#00a651]">plus</span>
                         </a>
 
                         {/* Right: Search, Language, primary CTA */}
@@ -903,139 +887,81 @@ const PageRenderer = ({ htmlContent, pathname = '', origin = '' }) => {
 
             
 
-            {/* Hero: full-bleed image with overlaid text and CTA */}
+            {/* Hero: Tetric® plus — clinical product background, copy left, sample form right (above the fold) */}
             {(() => {
 				const conv = getConversionContent();
-				const heroBgUrl = isAnthonyTopHeroCategory
-					? HERO_TOP_IMAGE_POSTERIOR_RESTORATION
-					: isLightCureCategory
-					? HERO_TOP_IMAGE_LIGHT_CURE
-					: HERO_TOP_IMAGE;
-				const isPosteriorHero = isAnthonyTopHeroCategory || isLightCureCategory;
-				const heroBgUrlMobile = isPosteriorHero ? heroBgUrl : HERO_TOP_IMAGE_DEFAULT_MOBILE;
-				const headlineParts = (conv.heroHeadline || 'Unleash your inner Superhero').split(/(\s+)/);
-				const lastWord = headlineParts[headlineParts.length - 1];
-				const beforeLast = headlineParts.slice(0, -1).join('');
-				const subline = conv.heroDescription || 'with Tetric® Direct Composites.';
-				const heroBgStyle = {
-					backgroundImage: `url(${heroBgUrl})`,
-					backgroundSize: 'cover',
-					backgroundRepeat: 'no-repeat',
-					backgroundPosition: 'center top',
-				};
-				const heroBgStyleMobile = {
-					backgroundImage: `url(${heroBgUrlMobile})`,
-					backgroundSize: 'cover',
-					backgroundRepeat: 'no-repeat',
-					backgroundPosition: 'center top',
-				};
+				const { locationStr, shortLocation } = getLocationString(pageContext);
+				const heroCategory = htmlContent?.category?.name || pageContext?.category || null;
+				const heroSubline = heroCategory
+					? locationStr
+						? TP.heroSublineLocation(heroCategory, shortLocation || locationStr)
+						: TP.heroSublineCategory(heroCategory)
+					: TP.heroSublineDefault;
 				return (
-					<section
-						className={
-							isPosteriorHero
-								? 'relative flex min-h-[90vh] items-start bg-black pt-16 pb-20 md:items-center md:pt-0 md:pb-0'
-								: 'relative flex min-h-[90vh] items-start bg-gray-900 pt-16 pb-20 md:items-center md:pt-0 md:pb-0'
-						}
-					>
-						{isPosteriorHero ? (
-							<>
-								{/* md+: left 50% solid black, right 50% image (cover in half viewport → less vertical crop) */}
-								<div className="absolute inset-0 z-0 hidden md:flex" aria-hidden>
-									<div className="h-full w-1/2 shrink-0 bg-black" />
-									<div className="relative h-full w-1/2 min-w-0 overflow-hidden bg-black">
-										<div className="absolute inset-0 bg-cover bg-top bg-no-repeat" style={heroBgStyle} />
-										{/* Local feather on the photo’s left edge (reinforces blend at 50% column split) */}
-										<div
-											className="pointer-events-none absolute inset-y-0 left-0 z-[1] w-44 bg-gradient-to-r from-black from-15% via-black/65 via-55% to-transparent lg:w-56"
-											aria-hidden
-										/>
-									</div>
-								</div>
-								<div
-									className="pointer-events-none absolute inset-0 z-[5] hidden md:block"
-									style={{ background: HERO_POSTERIOR_SEAM_GRADIENT }}
-									aria-hidden
-								/>
-								<div
-									className="pointer-events-none absolute inset-0 z-[6] hidden md:block bg-gradient-to-r from-transparent via-transparent to-black/25"
-									aria-hidden
-								/>
-								{/* Mobile: full-bleed + top/left weighting (flyer crop); desktop uses split above */}
-								<div className="absolute inset-0 z-0 bg-cover bg-top bg-no-repeat md:hidden" style={heroBgStyleMobile} aria-hidden />
-								<div
-									className="pointer-events-none absolute inset-0 z-[1] md:hidden"
-									style={{
-										background:
-											'linear-gradient(180deg, rgb(0 0 0 / 0.92) 0%, rgb(0 0 0 / 0.45) 42%, rgb(0 0 0 / 0.15) 62%, transparent 82%)',
-									}}
-									aria-hidden
-								/>
-							</>
-						) : (
-							<>
-								<div className="absolute inset-0 z-0 hidden md:block bg-cover bg-top bg-no-repeat" style={heroBgStyle} aria-hidden />
-								<div className="absolute inset-0 z-[2] hidden md:block bg-black/50" aria-hidden />
-								<div className="absolute inset-0 z-0 bg-cover bg-top bg-no-repeat md:hidden" style={heroBgStyleMobile} aria-hidden />
-								<div
-									className="pointer-events-none absolute inset-0 z-[1] md:hidden"
-									style={{
-										background:
-											'linear-gradient(180deg, rgb(0 0 0 / 0.92) 0%, rgb(0 0 0 / 0.45) 42%, rgb(0 0 0 / 0.15) 62%, transparent 82%)',
-									}}
-									aria-hidden
-								/>
-							</>
-						)}
-						<div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 py-10 md:py-16">
-							{/* Two columns from lg: message on the left, sample form on the
-							    right. The form is the CTA — it sits above the fold rather
-							    than sending the visitor down the page to find it. */}
-							<div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_26rem] gap-8 lg:gap-12 items-center">
-								<div className="max-w-[22rem] sm:max-w-xl">
-									{/* Gradient border with transparent fill; inner area shows hero through bg-black/50 */}
-									<div
-										className="relative"
-										style={{
-											border: '1px solid #00a651',
-										}}
-									>
-										<div className="p-5 sm:p-8">
-											<h2 className="text-[2rem] sm:text-4xl lg:text-6xl text-white font-light leading-tight">
-												Unleash <br></br>your inner
-												<div className="font-bold text-5xl sm:text-6xl lg:text-7xl text-white">Superhero</div>
+					<section className="relative flex min-h-[88vh] items-center overflow-hidden bg-gray-900">
+						<div
+							className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat"
+							style={{ backgroundImage: `url(${HERO_BG_IMAGE})` }}
+							aria-hidden
+						/>
+						{/* Desktop overlay: darker on the left for text contrast */}
+						<div
+							className="pointer-events-none absolute inset-0 z-[1] hidden md:block"
+							style={{
+								background:
+									'linear-gradient(90deg, rgba(8,28,54,0.90) 0%, rgba(8,28,54,0.76) 38%, rgba(8,28,54,0.45) 64%, rgba(8,28,54,0.30) 100%)',
+							}}
+							aria-hidden
+						/>
+						{/* Mobile overlay: top-weighted darken */}
+						<div
+							className="pointer-events-none absolute inset-0 z-[1] md:hidden"
+							style={{
+								background:
+									'linear-gradient(180deg, rgba(8,28,54,0.92) 0%, rgba(8,28,54,0.70) 48%, rgba(8,28,54,0.55) 100%)',
+							}}
+							aria-hidden
+						/>
+						<div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 py-14 md:py-20">
+							<div className="grid w-full grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-12 xl:grid-cols-[minmax(0,1fr)_26rem] xl:gap-16">
+								<div className="max-w-xl">
+									<div className="border border-[#00a651] bg-black/10 backdrop-blur-[1px]">
+										<div className="p-6 sm:p-8">
+											<h2 className="text-4xl font-light leading-[1.05] tracking-tight text-white sm:text-5xl lg:text-6xl">
+												Count on
+												<span className="mt-1 block font-bold">Tetric® plus</span>
 											</h2>
-											<h1 className="text-white text-base sm:text-lg md:text-4xl mt-2 sm:mt-3 font-light leading-snug md:leading-tight">
-												{htmlContent?.category?.name ? (
-													<>
-														With Tetric® {htmlContent.category.name}.
-													</>
-												) : (
-													<>
-														With Tetric®<br></br> Direct Composites.
-													</>
-												)}
+											<h1 className="mt-3 text-lg font-light leading-snug text-white/90 sm:text-xl">
+												{heroSubline}
 											</h1>
-
-											<div className="flex flex-wrap mb-2 sm:mb-6 mt-7 sm:mt-10 overflow-hidden items-center gap-4 sm:gap-6">
+											<ul className="mt-6 flex flex-wrap gap-x-6 gap-y-3">
+												{COUNT_ON.map(([num, label]) => (
+													<li key={num} className="flex items-center gap-2">
+														<span className="inline-flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border border-[#00a651] text-sm font-semibold text-white">{num}</span>
+														<span className="text-sm text-white/85">{label}</span>
+													</li>
+												))}
+											</ul>
+											<div className="mt-8 flex flex-wrap items-center gap-5">
 												<button
 													type="button"
 													onClick={() => document.getElementById('hero-sample-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
-													className="inline-block px-6 sm:px-8 py-3 sm:py-4 rounded-full bg-white text-black font-bold text-base sm:text-lg transition-all shadow-lg hover:opacity-95"
+													className="inline-block rounded-full bg-white px-7 py-3.5 text-base font-bold text-[#0a478b] shadow-lg transition-all hover:opacity-95 sm:px-8 sm:py-4 sm:text-lg"
 												>
 													{conv.ctaText}
 												</button>
 												<a
-													href={primaryShopUrl}
-													onClick={handleShopClick}
-													target={!shouldUseShopModal ? '_blank' : undefined}
-													rel={!shouldUseShopModal ? 'noopener noreferrer' : undefined}
-													className="text-white font-medium hover:underline underline-offset-4 decoration-2 hover:opacity-90 transition-opacity"
+													href={TETRIC_PLUS_URL}
+													target="_blank"
+													rel="noopener noreferrer"
+													className="font-medium text-white underline-offset-4 transition-opacity hover:underline hover:opacity-90"
 												>
-													Shop now
+													Learn more
 												</a>
 											</div>
 										</div>
 									</div>
+									<p className="mt-6 text-sm font-semibold text-white/75">{TP.slogan}</p>
 								</div>
 
 								{/* Right column: the sample request form, above the fold */}
@@ -1043,7 +969,7 @@ const PageRenderer = ({ htmlContent, pathname = '', origin = '' }) => {
 									<SampleRequestForm
 										variant="hero"
 										idPrefix="sample-hero"
-										categoryName={htmlContent?.category?.name || pageContext?.category || null}
+										categoryName={heroCategory}
 										className="shadow-2xl"
 									/>
 								</div>
@@ -1058,14 +984,14 @@ const PageRenderer = ({ htmlContent, pathname = '', origin = '' }) => {
 				<div className="max-w-6xl mx-auto">
 					<div className="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-20 items-start mb-12">
 						<h2 className="text-2xl md:text-3xl lg:text-[2rem] font-bold text-[#0a478b] leading-snug tracking-tight">
-							Modern composites in tried-and-tested quality
+							{TP.introHeading}
 						</h2>
 						<p className="text-gray-600 text-base md:text-lg leading-relaxed">
-							The Tetric Line is comprised of four coordinated composites for direct restorative treatment. It combines tried-and-tested quality with modern technology.
+							{TP.introBody}
 						</p>
 					</div>
 					<p className="text-[#0a478b] text-base md:text-lg leading-relaxed">
-					{renderWithCitations('To date, more than 730 million restorations have been placed with Tetric throughout the world[1]. You can rely on our tried-and-tested restorative materials that stand out for their exceptional esthetics, proven quality, and high level of efficiency.', 'intro')}
+					{renderWithCitations(TP.introBlue, 'intro')}
 					</p>
 				</div>
 			</section>
@@ -1096,7 +1022,7 @@ const PageRenderer = ({ htmlContent, pathname = '', origin = '' }) => {
 								{conv.benefitsList.map((item, i) => (
 									<li key={i} className="flex items-start gap-3 text-gray-600 leading-relaxed">
 										<span className="text-[#00a651] font-bold flex-shrink-0 mt-0.5">✓</span>
-										<span>{item}</span>
+										<span>{renderWithCitations(item, `benefit-${i}`)}</span>
 									</li>
 								))}
 							</ul>
@@ -1105,28 +1031,42 @@ const PageRenderer = ({ htmlContent, pathname = '', origin = '' }) => {
 				);
 			})()}
 
-            {/* Testimonial section: three doctor superhero cards, hero colors, grid */}
+            {/* Top quality: Tetric plus technologies + dentist survey evidence */}
             {(() => {
 				const conv = getConversionContent();
-				const testimonialIds = getSuperheroTestimonialIds(htmlContent, pageContext, categorySlug);
 				return (
-					<section className="py-20 px-4 md:px-6 bg-gray-950 relative overflow-hidden" aria-label="Doctor testimonials">
+					<section className="py-20 px-4 md:px-6 bg-gray-950 relative overflow-hidden" aria-label="Top quality">
 						<div className="absolute inset-0 bg-blue-900/80" aria-hidden />
-						<div className="relative max-w-7xl mx-auto">
+						<div className="relative max-w-6xl mx-auto">
 							<h2 className="text-2xl md:text-3xl lg:text-4xl text-white font-normal text-center mb-4">
-							<span className="font-bold">Superheroes for their patients</span>
-								
+								<span className="font-bold">{TP.topQualityHeading}</span>
 							</h2>
-							<p className="text-white/90 text-lg md:text-xl text-center mb-12 max-w-2xl mx-auto">
-							The Tetric Line enabled them to be superheroes--delivering quality and high esthetic outcomes every day.
+							<p className="text-white/90 text-lg md:text-xl text-center mb-14 max-w-2xl mx-auto">
+								{TP.topQualitySub}
 							</p>
-							<SuperheroTestimonialCards testimonialIds={testimonialIds} />
-							{/* CTA row — match hero: white primary button, underlined Shop now */}
-							<div className="flex flex-wrap items-center justify-center gap-6 mt-12">
+							<div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-10">
+								{TP.technologies.map((t) => (
+									<div key={t.title} className="border border-[#00a651] bg-white/[0.04] p-6">
+										<h3 className="text-white font-bold text-lg mb-3">{t.title}</h3>
+										<p className="text-white/85 text-sm leading-relaxed">{t.body}</p>
+									</div>
+								))}
+							</div>
+							<div className="grid grid-cols-1 sm:grid-cols-3 gap-8 mt-16 text-center">
+								{TP.stats.map((st) => (
+									<div key={st.label}>
+										<div className="text-5xl lg:text-6xl font-bold text-[#00a651] leading-none">{st.value}</div>
+										<p className="text-white/85 text-sm leading-relaxed mt-3 max-w-xs mx-auto">
+											{st.label}{renderWithCitations(st.cite, `stat-${st.value}`)}
+										</p>
+									</div>
+								))}
+							</div>
+							<div className="flex flex-wrap items-center justify-center gap-6 mt-14">
 								<button
 									type="button"
 									onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
-									className="inline-block px-8 py-4 rounded-full bg-white text-black font-bold text-lg transition-all shadow-lg hover:opacity-95"
+									className="inline-block px-8 py-4 rounded-full bg-white text-[#0a478b] font-bold text-lg transition-all shadow-lg hover:opacity-95"
 								>
 									{conv.ctaText}
 								</button>
@@ -1140,30 +1080,30 @@ const PageRenderer = ({ htmlContent, pathname = '', origin = '' }) => {
 									Shop now
 								</a>
 							</div>
-							<p className="text-white/70 text-sm text-center mt-4">Making People Smile</p>
+							<p className="text-white/70 text-sm text-center mt-4">{TP.slogan}</p>
 						</div>
 					</section>
 				);
 			})()}
 
-            {/* Solution for all cavities — Tetric Line by cavity class */}
+            {/* Esthetics for five cavity classes — Tetric plus */}
             <section className="py-20 px-4 md:px-6 bg-white">
 				<div className="max-w-6xl mx-auto">
 					<div className="grid grid-cols-1 lg:grid-cols-[1fr,1.2fr] gap-12 lg:gap-16 items-center">
 						<div>
 							<h2 className="text-2xl md:text-3xl font-bold text-[#0a478b] leading-tight tracking-tight mb-4">
-							The solution for all cavities
+							{TP.cavityHeading}
 							</h2>
 							<p className="text-[#0a478b]/90 text-base md:text-lg leading-relaxed">
-							Four composite materials are all you need for an efficient restorative workflow in all cavity classes
+							{renderWithCitations(TP.cavityBody, 'cavity')}
 							</p>
 						</div>
 						<div className="flex justify-center lg:justify-end">
 							{/* eslint-disable-next-line @next/next/no-img-element */}
 							<img
-								src="/images/high-res-cavity.jpg"
-								alt="Tetric Line — Class I & II, Class III & IV, Class V restorative solutions"
-								className="w-full max-w-xl lg:max-w-2xl object-contain"
+								src={TETRIC_PLUS_LINEUP_IMAGE}
+								alt={TP.cavityImageAlt}
+								className="w-full max-w-xl lg:max-w-2xl object-contain rounded-2xl shadow-sm"
 							/>
 						</div>
 					</div>
@@ -1174,7 +1114,9 @@ const PageRenderer = ({ htmlContent, pathname = '', origin = '' }) => {
             <section className="py-20 px-4 md:px-6 bg-gray-50">
 				<div className="max-w-6xl mx-auto">
 					<h2 className="text-2xl md:text-3xl font-bold text-[#0a478b] mb-3 tracking-tight">
-						{pageContext?.category ? `Tetric® Line for ${pageContext.category}` : 'Tetric® Line'}
+						{SITE.keepTetricLine
+							? (pageContext?.category ? `Tetric® plus and the Tetric® Line for ${pageContext.category}` : 'Tetric® plus and the Tetric® Line')
+							: (pageContext?.category ? `Tetric® plus for ${pageContext.category}` : 'Tetric® plus')}
 					</h2>
 					<p className="text-sm text-gray-600 mb-2 max-w-3xl">
 						Select a product below to view details and specifications — tap or click to switch.
@@ -1320,7 +1262,7 @@ const PageRenderer = ({ htmlContent, pathname = '', origin = '' }) => {
 												{p.specs.map((spec, i) => (
 													<React.Fragment key={i}>
 														<dt className="text-sm font-medium text-gray-500">{spec.label}</dt>
-														<dd className="text-sm text-gray-800">{spec.value}</dd>
+														<dd className="text-sm text-gray-800">{renderWithCitations(spec.value, `prod-${p.id}-spec-${i}`)}</dd>
 													</React.Fragment>
 												))}
 											</dl>
@@ -1439,7 +1381,7 @@ const PageRenderer = ({ htmlContent, pathname = '', origin = '' }) => {
 				<div className="max-w-5xl mx-auto">
 					<div className="grid grid-cols-1 md:grid-cols-[1fr,1.2fr] gap-12 md:gap-16 items-center">
 						{/* Left: product visuals — uses same assets as product line section */}
-						<div className="grid grid-cols-2 gap-3 sm:gap-4 md:gap-5 w-full max-w-[17rem] sm:max-w-xs mx-auto md:mx-0 md:justify-self-start">
+						<div className={`grid gap-3 sm:gap-4 md:gap-5 w-full mx-auto md:mx-0 md:justify-self-start ${buySectionThumbnailIds.length === 3 ? 'grid-cols-3 max-w-sm sm:max-w-md' : 'grid-cols-2 max-w-[17rem] sm:max-w-xs'}`}>
 							{buySectionThumbnailIds.map((productId) => {
 								const p = TETRIC_PRODUCTS.find((x) => x.id === productId);
 								if (!p?.image) return null;
@@ -1467,7 +1409,7 @@ const PageRenderer = ({ htmlContent, pathname = '', origin = '' }) => {
 						{/* Right: heading + single CTA (shop only) */}
 						<div>
 							<h2 className="text-2xl md:text-3xl font-bold text-[#0a478b] leading-tight tracking-tight mb-4">
-							Discover the power and buy now
+							{TP.buyHeading}
 							</h2>
 							<a
 								href={primaryShopUrl}
@@ -1521,7 +1463,7 @@ const PageRenderer = ({ htmlContent, pathname = '', origin = '' }) => {
 						role="doc-endnotes"
 						className="text-xs md:text-sm text-gray-600 leading-relaxed space-y-1 list-none pl-0"
 					>
-						{TETRIC_FOOTNOTES.map((fn) => (
+						{PAGE_FOOTNOTES.map((fn) => (
 							<li
 								key={fn.id}
 								id={`fn-${fn.id}`}
@@ -1590,7 +1532,7 @@ const PageRenderer = ({ htmlContent, pathname = '', origin = '' }) => {
 				</div>
 			)}
 
-			{/* Ivoclar-style Footer */}
+			{/* Footer */}
 			<footer className="bg-[#0a478b] text-white">
 				<div className="max-w-6xl mx-auto px-6 py-10">
 					<div className="flex flex-col lg:flex-row lg:justify-between gap-10 lg:gap-16">

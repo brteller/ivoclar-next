@@ -2,12 +2,9 @@
 
 import PillarCheckIcon from './PillarCheckIcon';
 import { renderWithCitations } from '@/lib/citations';
+import { TP } from '@/lib/tetricPlus';
 
-const EFFICIENCY_BULLETS = [
-  'All the different consistency and shade variants of the Tetric Line can be effectively combined',
-  'Short light exposure times',
-  'Time savings of up to 51% with the 4-mm composites when the 3s PowerCure product portfolio is used[3]',
-];
+const EFFICIENCY_BULLETS = TP.efficiencyBullets;
 
 export default function EfficiencyCard({ bullets = EFFICIENCY_BULLETS }) {
   return (
